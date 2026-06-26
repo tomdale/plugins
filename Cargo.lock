@@ -257,7 +257,6 @@ version = "0.16.8"
 dependencies = [
  "extism-pdk",
  "lang_javascript_common",
- "nodejs_package_json",
  "proto_pdk",
  "proto_pdk_test_utils 0.45.1",
  "schematic",
@@ -3282,7 +3281,6 @@ version = "0.18.1"
 dependencies = [
  "extism-pdk",
  "lang_javascript_common",
- "nodejs_package_json",
  "npmrc-config-rs",
  "proto_pdk",
  "proto_pdk_api",
@@ -3323,7 +3321,6 @@ version = "0.17.9"
 dependencies = [
  "extism-pdk",
  "lang_javascript_common",
- "nodejs_package_json",
  "proto_pdk",
  "proto_pdk_test_utils 0.45.1",
  "schematic",

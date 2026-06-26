@@ -74,6 +74,48 @@ mod node_tool {
     }
 
     #[tokio::test(flavor = "multi_thread")]
+    async fn parses_package_json_ranges_with_comparator_whitespace() {
+        let sandbox = create_empty_proto_sandbox();
+        let plugin = sandbox.create_plugin("node-test").await;
+
+        for (range, expected) in [
+            ("> 20", ">20"),
+            (">= 20", ">=20"),
+            ("< 26", "<26"),
+            ("<= 26", "<=26"),
+            (">= 20 < 26", ">=20, <26"),
+        ] {
+            assert_eq!(
+                plugin
+                    .parse_version_file(ParseVersionFileInput {
+                        content: format!(r#"{{ "engines": {{ "node": "{range}" }} }}"#),
+                        file: "package.json".into(),
+                        ..Default::default()
+                    })
+                    .await,
+                ParseVersionFileOutput {
+                    version: Some(UnresolvedVersionSpec::parse(expected).unwrap()),
+                }
+            );
+        }
+
+        assert_eq!(
+            plugin
+                .parse_version_file(ParseVersionFileInput {
+                    content:
+                        r#"{ "devEngines": { "runtime": { "name": "node", "version": ">= 25" } } }"#
+                            .into(),
+                    file: "package.json".into(),
+                    ..Default::default()
+                })
+                .await,
+            ParseVersionFileOutput {
+                version: Some(UnresolvedVersionSpec::parse(">=25").unwrap()),
+            }
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
     async fn parses_dev_engines() {
         let sandbox = create_empty_proto_sandbox();
         let plugin = sandbox.create_plugin("node-test").await;

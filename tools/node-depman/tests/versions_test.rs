@@ -272,6 +272,25 @@ mod node_depman_tool {
         }
 
         #[tokio::test(flavor = "multi_thread")]
+        async fn parses_dev_engines_with_comparator_whitespace() {
+            let sandbox = create_empty_proto_sandbox();
+            let plugin = sandbox.create_plugin("pnpm-test").await;
+
+            assert_eq!(
+                plugin
+                    .parse_version_file(ParseVersionFileInput {
+                        content: r#"{ "devEngines": { "packageManager": { "name": "pnpm", "version": ">= 10" } } }"#.into(),
+                        file: "package.json".into(),
+                        ..Default::default()
+                    })
+                    .await,
+                ParseVersionFileOutput {
+                    version: Some(UnresolvedVersionSpec::parse(">=10").unwrap()),
+                }
+            );
+        }
+
+        #[tokio::test(flavor = "multi_thread")]
         async fn parses_volta() {
             let sandbox = create_empty_proto_sandbox();
             let plugin = sandbox.create_plugin("pnpm-test").await;
